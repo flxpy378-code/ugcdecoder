@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may only use its own files; it cannot load or send anything elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Turn an accessory export code into a 3D model file for Roblox Studio or Blender. Runs entirely in your browser.">
+<title>Accessory Code Decoder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='5' width='12' height='8' rx='2' fill='%231f7a4d'/%3E%3Ccircle cx='8' cy='4' r='3' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+  <h1>Accessory code decoder</h1>
+  <p class="lead">Paste the export code from the game. You get a 3D model file that Roblox Studio and Blender can open.
+    Everything happens on your device. Your code is never uploaded.</p>
+
+  <label for="code" class="note">Export code (starts with <code>UGA1.</code>)</label>
+  <textarea id="code" spellcheck="false" autocomplete="off" maxlength="20000" placeholder="UGA1.AQAD…"></textarea>
+  <div class="row"><button id="decode" class="primary" type="button">Decode</button></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <section id="result" hidden>
+    <div id="viewer" aria-label="3D preview. Drag to rotate, pinch or scroll to zoom."></div>
+    <dl id="stats"></dl>
+    <div id="decals" class="card" hidden>
+      <h3>Decal images</h3>
+      <p class="note">This page can't download images from Roblox. For each decal, choose the same image
+        as a file on your device (PNG or JPG). Only use images you made or have the rights to: Roblox
+        removes Marketplace items that use other people's art. Decals without a file are left blank.</p>
+      <ol id="decal-list"></ol>
+    </div>
+    <div class="row">
+      <button id="dl-glb" class="primary" type="button">Download .glb (recommended)</button>
+      <button id="dl-zip" type="button">Download .obj package (.zip)</button>
+    </div>
+    <p class="note">One merged mesh with a small color texture, in Roblox studs. The <b>.glb</b> is a single file
+      with the texture inside and imports straight into Roblox Studio. The .zip has <code>accessory.obj</code>,
+      <code>accessory.mtl</code> and <code>accessory_texture.png</code> for Blender and other tools.</p>
+  </section>
+
+  <h2>How to sell it on the Roblox Marketplace</h2>
+  <p class="note">Checked against Roblox's Creator Docs on 30 Nov 2026. Fees and rules change, so check the linked pages before paying anything.</p>
+
+  <div class="card">
+    <h3>1. What you need first</h3>
+    <ul>
+      <li><b>Government ID verification</b> on your Roblox account (or a linked parent account that is ID-verified). Required to upload.</li>
+      <li><b>2-step verification</b>, plus <b>Roblox Plus or Premium 1000/2200</b>, to put items on sale and keep them on sale.</li>
+      <li>Robux for fees: an <b>80 Robux upload fee</b> per item (500 if it uses an emissive mask; not refunded if moderation rejects it),
+        and a <b>publishing advance</b> of 10–2,500 Robux when you list it. You earn the advance back from your first sales.
+        <a href="https://create.roblox.com/dashboard/creations/pricing" target="_blank" rel="noopener noreferrer">Current prices</a>.</li>
+      <li>Roblox Studio (free, Windows or Mac). Steps 2–4 below happen in Studio.</li>
+    </ul>
+    <p class="note">Sources: <a href="https://create.roblox.com/docs/marketplace/marketplace-policy#creator-requirements" target="_blank" rel="noopener noreferrer">creator requirements</a>,
+      <a href="https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions" target="_blank" rel="noopener noreferrer">fees and commissions</a>.</p>
+  </div>
+
+  <div class="card">
+    <h3>2. Import into Studio</h3>
+    <ol>
+      <li>Open any place in Roblox Studio. On the <b>Home</b> tab, click <b>Import</b> and choose your <code>.glb</code>.</li>
+      <li>Leave <b>Scale Unit</b> on <b>Studs</b> (the default) and click <b>Import</b>. You get a Model with one MeshPart inside.</li>
+      <li>Select the MeshPart. Check <b>Material</b> is <b>Plastic</b>, <b>Transparency</b> is 0, and the colors show.
+        If the colors are missing, upload <code>accessory_texture.png</code> (from the .zip) in the Asset Manager and paste its ID into <b>TextureID</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>3. Turn it into an accessory</h3>
+    <ol>
+      <li>On the <b>Avatar</b> tab, click <b>Accessory</b> to open the Accessory Fitting Tool.</li>
+      <li>Pick your MeshPart, click <b>Next</b>, choose <b>Accessory</b> and the same type you chose in the game (Hat, Face, Back, Shoulder or Waist).</li>
+      <li>Check the fit on the preview character and nudge, rotate or scale it if needed.</li>
+      <li>Click <b>Generate MeshPart Accessory</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>4. Upload, then publish</h3>
+    <ol>
+      <li>Optional but recommended: make a <a href="https://create.roblox.com/docs/marketplace/custom-thumbnails" target="_blank" rel="noopener noreferrer">custom thumbnail</a> first. You can't add one after uploading.</li>
+      <li>In the Explorer, right-click the Accessory and choose <b>Save to Roblox…</b>. Set Content Type to <b>Avatar Item</b>, fill in a title and description, and pick the <b>Asset Category</b>.</li>
+      <li>Studio checks Roblox's technical rules automatically. If it passes, pay the upload fee to submit it.</li>
+      <li><b>Moderation</b> can take up to 24 hours. Follow it under <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener noreferrer">Creator Hub › Creations</a>.</li>
+      <li>Once approved, open the item in Creator Hub, set a price within the allowed range, and put it on sale (this is when the publishing advance is paid).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>Earnings:</b> you get 30% of a Marketplace sale, and more if your price is well above the minimum. For sales inside a game, you get 30% and the game owner gets 40%. Earnings are held for 30 days.</li>
+      <li><b>Rules:</b> follow the <a href="https://create.roblox.com/docs/marketplace/marketplace-policy" target="_blank" rel="noopener noreferrer">Marketplace policy</a>.
+        No copies of other people's items, no Roblox logos, and nothing you don't have the rights to. Be extra careful with designs near the mouth or waist.</li>
+      <li><b>Limits:</b> up to 4,000 triangles, and a maximum size per type around the attachment point. The game warns you live, and the “Roblox limits” line above repeats the check for this file.</li>
+    </ul>
+  </div>
+
+  <details>
+    <summary>For the game's developer: enable the Torus shape</summary>
+    <p class="note">Roblox has no built-in torus part. Download this mesh, import it in Studio
+      (Importer, Scale Unit: Studs), name the MeshPart <code>Torus</code> and put it in
+      <code>ReplicatedStorage › ShapeTemplates</code>. The game then shows a “+ Torus” button,
+      and exports use exactly the same geometry.</p>
+    <div class="row"><button id="dl-torus" type="button">Download torus mesh (.obj)</button></div>
+  </details>
+</main>
+<footer>
+  <p><b>Privacy:</b> this page has no accounts, cookies, analytics or ads. Codes and models stay on your device.</p>
+  <p>This is a fan-made tool. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation.
+    Roblox and Roblox Studio are trademarks of Roblox Corporation.</p>
+</footer>
+</body>
+</html>
